@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-script: "Dancing Script", "Brush Script MT", cursive;
+
+  --color-maroon: #4A1F2B;
+  --color-maroon-dark: #35141E;
+  --color-maroon-soft: #6B3242;
+  --color-cream: #F5E6C8;
+  --color-ivory: #FDF9F3;
+  --color-linen: #F9F2E6;
+  --color-blush: #F2DCE0;
+  --color-blush-deep: #E5C1C8;
+  --color-gold: #C59B5F;
+  --color-gold-soft: #DFC496;
+  --color-ink: #2D171D;
+  --color-muted: #6E5259;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-maroon);
+    outline-offset: 2px;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* Subtle handmade stitch motif dividers */
+.stitch-divider {
+  border: 0;
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(74, 31, 43, 0.25) 0,
+    rgba(74, 31, 43, 0.25) 7px,
+    transparent 7px,
+    transparent 13px
+  );
+}
+
+.stitch-border {
+  border: 1.5px dashed rgba(197, 155, 95, 0.7);
+}
+
+/* Visually hidden utility for accessible live-region announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   Swipeable Top-Layer Dialog Drawer (Mobile Nav & Cart Drawer)
+   ========================================================================== */
+.Drawer {
+  --drawer-width: min(24rem, 86dvw, 100dvw - 20px);
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: rgba(29, 10, 16, 0.9);
+  opacity: calc(var(--drawer-backdrop) * 0.58);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer--left .Drawer-scroller {
+  grid-template-columns: var(--drawer-width) 100%;
+}
+
+.Drawer--left .Drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer--left .Drawer-sheet {
+  scroll-snap-align: start;
+}
+
+.Drawer--right .Drawer-scroller {
+  grid-template-columns: 100% var(--drawer-width);
+}
+
+.Drawer--right .Drawer-scroller::before {
+  content: "";
+  scroll-snap-align: start;
+  scroll-initial-target: nearest;
+}
+
+.Drawer--right .Drawer-sheet {
+  scroll-snap-align: end;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer--right {
+    animation-name: fade-drawer-backdrop-right;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+
+  @keyframes fade-drawer-backdrop-right {
+    0% { --drawer-backdrop: 0; }
+    100% { --drawer-backdrop: 1; }
+  }
+}
+
+/* ==========================================================================
+   Accessible Native <details> FAQ Accordion
+   ========================================================================== */
+.wv-accordion details {
+  border-bottom: 1px solid rgba(74, 31, 43, 0.14);
+}
+
+.wv-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.9rem 0.25rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-maroon);
+}
+
+.wv-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.wv-accordion summary::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  rotate: -90deg;
+}
+
+.wv-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wv-accordion summary::before {
+    transition: rotate 0.2s ease;
+  }
+}
+
+.wv-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.wv-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wv-accordion details::details-content {
+    transition: block-size 0.28s ease-in-out, content-visibility 0.28s allow-discrete;
+  }
+}
+
+/* ==========================================================================
+   Post-Interaction Form Validation (:user-valid / :user-invalid + fallback)
+   ========================================================================== */
+.wv-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(74, 31, 43, 0.22);
+  background-color: #ffffff;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wv-input:focus {
+  border-color: var(--color-maroon);
+  box-shadow: 0 0 0 3px rgba(74, 31, 43, 0.12);
+  outline: none;
+}
+
+.wv-error-msg {
+  display: none;
+  color: #b42318;
+  font-size: 0.84rem;
+  margin-top: 0.3rem;
+}
+
+.wv-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #b42318;
+  background-color: #fef3f2;
+}
+
+.wv-input:is(:user-invalid, .user-invalid-fallback) + .wv-error-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.wv-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #1f7a4c;
+}
+
+/* ==========================================================================
+   Rectangular Print & Frame Styles
+   ========================================================================== */
+.print-paper {
+  background-color: #FFFFFF;
+  box-shadow:
+    0 14px 32px rgba(45, 23, 29, 0.14),
+    0 3px 10px rgba(45, 23, 29, 0.08);
+}
+
+.print-frame-none {
+  border: 1px solid rgba(74, 31, 43, 0.1);
+}
+
+.print-frame-wood {
+  border: 11px solid #C8A173;
+  box-shadow:
+    inset 0 2px 5px rgba(45, 23, 29, 0.24),
+    0 0 0 1.5px #A47B4E,
+    0 16px 34px rgba(45, 23, 29, 0.18);
+}
+
+.print-frame-white {
+  border: 11px solid #FAF8F5;
+  box-shadow:
+    inset 0 1px 5px rgba(45, 23, 29, 0.16),
+    0 0 0 1.5px #DDD5CA,
+    0 16px 34px rgba(45, 23, 29, 0.15);
+}
